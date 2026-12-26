@@ -25,9 +25,18 @@ node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs jp-income-wall
 ```
 
 ## GitHub 儲存庫、Pages 與公開目錄狀態
-- **本機狀態**：建立中（待測試與發布）。
-- **Pages 目標網址**：`https://peterkuo.github.io/jp-income-wall/`
-- **公開清單投遞**：使用 `node C:\projects\webApp\webapp-kit\tools\publish-app.mjs jp-income-wall --publish --queue` 投遞至 `webApps` 佇列（並註記 `data-region="JP"` 及 `Beta` 標籤）。
+- **GitHub 儲存庫**：`https://github.com/peterkuo/jp-income-wall`（Public，主分支 `main`）
+- **核心程式提交**：`c2dda8d21a1e3ea0ffececa46430d6fb7561486e`（已推送 `origin/main`）
+- **Pages 正式網址**：`https://peterkuo.github.io/jp-income-wall/`（已啟用 `main` `/` 根目錄部署，HTTPS 強制）
+- **公開清單投遞**：已透過 `publish-app.mjs jp-income-wall --publish --queue` 投遞至 `webApps` 佇列（`directory_queue` `id: 192`，標註 **(A) 類硬地區限定**、`data-region="JP"`、`Beta` 標籤）。
+- **Local 測試清單**：已透過 `catalog.mjs --add jp-income-wall "Japan Income Wall"` 登記至 `webapp-kit/catalog.local`（4417 服務未啟動時待下次啟動後刷新）。
+
+## 已測項目與結果
+- `node tools/prepare-preview.mjs`：PASS（`v001`，同步產出 `offline.html`）
+- `node --test tools/verify.mjs`：19/19 PASS（含 `calc.js` 103/106/130/150 萬壁壘與死區數學驗證、`(A)` 類 `ja`+`en` 語系測試、18 語系 `directory-names.json`、離線單檔與 SW 一致性）
+- `node C:\projects\webApp\webapp-kit\tools\stability-lint.mjs jp-income-wall --strict`：PASS（0 error, 0 warn）
+- `node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs jp-income-wall`：PASS（5/5 gates）
+- 無頭 Edge 深度互動與 Hit-Test（`1280x800` 與 `390x844`、`en`/`ja`、`file://offline.html`、牆面切換/時給微調/Reset+Undo/`?` 彈窗稅制切換）：ALL PASS（0 溢位、0 遮擋、手機按鈕全數 ≥ 44×44px）
 
 ## 免責與法規常數依據
 - 主畫面結果區與「？」說明頁均明示「僅供本機試算參考，非正式法律／稅務意見」。
