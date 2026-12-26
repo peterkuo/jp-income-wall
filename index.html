@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="Japan Income Wall Take-Home Radar — plots net take-home cliffs across Japan's 103/106/130/150万 tax and social insurance walls and calculates remaining safe part-time shift hours.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Japan Income Wall Calculator">
+  <meta property="og:description" content="Plot net take-home cliffs across Japan's 103/106/130/150万 walls and calculate remaining safe part-time shift hours offline.">
+  <title>Japan Income Wall Calculator</title>
+  <!-- web:head -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./locales.js"></script>
+  <script defer src="./calc.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <script defer src="./versions.js"></script>
+  <!-- /web:head -->
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <strong id="appTitle">Japan Income Wall</strong>
+          <span class="region-badge" data-text="regionBadge">JP Only</span>
+        </div>
+        <span class="ver-wrap" dir="ltr">
+          <small id="version"></small>
+          <small class="beta-tag">· Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <div class="top-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <section class="card hero-card" aria-live="polite">
+      <div class="hero-head">
+        <span class="label" data-text="heroLabel">Remaining safe shift hours</span>
+        <span id="statusPill" class="status-pill" data-status="safe">Safe zone</span>
+      </div>
+      <div class="hero-metric">
+        <output id="safeHoursValue" dir="ltr">0.0 h</output>
+        <span id="shiftsApprox" class="sub-metric"></span>
+      </div>
+      <div class="hero-foot">
+        <span id="headroomLabel" class="muted" data-text="headroomLabel">Headroom to wall</span>
+        <strong id="headroomValue" class="num" dir="ltr">¥0</strong>
+      </div>
+      <div class="shift-pills" role="group" aria-label="Shift duration">
+        <span class="shift-label" data-text="shiftLenLabel">Hours per shift</span>
+        <div class="pill-row">
+          <button type="button" class="pill-sm" data-shift="4">4h</button>
+          <button type="button" class="pill-sm" data-shift="5">5h</button>
+          <button type="button" class="pill-sm" data-shift="6">6h</button>
+          <button type="button" class="pill-sm" data-shift="8">8h</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card controls-card">
+      <div class="field">
+        <span class="label" data-text="wallLabel">Target ceiling</span>
+        <div class="wall-grid" role="group">
+          <button type="button" class="seg-btn" data-wall="1030000">
+            <strong data-text="wall103">¥1.03M</strong>
+            <small data-text="wall103Sub">Tax / Allowance</small>
+          </button>
+          <button type="button" class="seg-btn" data-wall="1060000">
+            <strong data-text="wall106">¥1.06M</strong>
+            <small data-text="wall106Sub">51+ Emp. Ins.</small>
+          </button>
+          <button type="button" class="seg-btn" data-wall="1300000">
+            <strong data-text="wall130">¥1.30M</strong>
+            <small data-text="wall130Sub">Dependent Cap</small>
+          </button>
+          <button type="button" class="seg-btn" data-wall="1500000">
+            <strong data-text="wall150">¥1.50M</strong>
+            <small data-text="wall150Sub">Spouse Ded.</small>
+          </button>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="label" data-text="insModeLabel">Workplace insurance rule</span>
+        <div class="mode-row" role="group">
+          <button type="button" class="mode-btn" data-ins="130" data-text="insMode130">General / Student (¥1.30M cliff)</button>
+          <button type="button" class="mode-btn" data-ins="106" data-text="insMode106">51+ Staff, ≥20h/wk (¥1.06M cliff)</button>
+        </div>
+      </div>
+
+      <div class="num-grid">
+        <div class="field">
+          <label for="wage" class="label" data-text="wageLabel">Hourly wage (JPY)</label>
+          <div class="stepper">
+            <button id="wageDown" type="button" aria-label="-50">−50</button>
+            <input id="wage" type="number" inputmode="numeric" min="500" max="20000" step="10" value="1200">
+            <button id="wageUp" type="button" aria-label="+50">+50</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="ytd" class="label" data-text="ytdLabel">Earned YTD (10k JPY)</label>
+          <div class="stepper">
+            <button id="ytdDown" type="button" aria-label="-5">−5</button>
+            <input id="ytd" type="number" inputmode="decimal" min="0" max="300" step="0.5" value="82">
+            <button id="ytdUp" type="button" aria-label="+5">+5</button>
+          </div>
+          <input id="ytdRange" type="range" min="0" max="200" step="0.5" value="82" aria-label="Earned YTD slider">
+          <small id="ytdEquiv" class="muted num"></small>
+        </div>
+      </div>
+    </section>
+
+    <section class="card chart-card">
+      <div class="chart-head">
+        <h2 class="chart-title" data-text="chartTitle">Take-Home Cliff Radar (¥800k–¥2.00M)</h2>
+        <div class="legend" dir="ltr">
+          <span class="leg-item"><i class="swatch swatch-net"></i><span data-text="chartLegendNet">Net</span></span>
+          <span class="leg-item"><i class="swatch swatch-gross"></i><span data-text="chartLegendGross">100%</span></span>
+          <span class="leg-item"><i class="swatch swatch-dead"></i><span data-text="chartLegendDeadzone">Deadzone</span></span>
+        </div>
+      </div>
+
+      <div class="svg-wrap">
+        <svg id="cliffSvg" viewBox="0 0 640 246" role="img" aria-label="Take-home income cliff chart"></svg>
+      </div>
+
+      <div class="inspect-bar">
+        <label for="inspectGross" class="label" data-text="inspectLabel">Inspect annual gross</label>
+        <strong id="inspectVal" class="num" dir="ltr">130.0万</strong>
+      </div>
+      <input id="inspectGross" type="range" min="80" max="200" step="1" value="130">
+
+      <div class="breakdown-grid">
+        <div class="bd-cell">
+          <span data-text="breakdownGross">Annual gross</span>
+          <strong id="bdGross" class="num" dir="ltr">¥0</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="breakdownNet">Est. take-home</span>
+          <strong id="bdNet" class="num accent-text" dir="ltr">¥0</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="breakdownTaxIns">Tax + Ins.</span>
+          <strong id="bdTaxIns" class="num" dir="ltr">¥0</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="breakdownRecovery">Cliff break-even</span>
+          <strong id="bdRecovery" class="num" dir="ltr">—</strong>
+        </div>
+      </div>
+
+      <div class="action-row">
+        <button id="copySummary" type="button" class="btn-secondary">
+          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span data-text="copySummary">Copy summary</span>
+        </button>
+        <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
+      </div>
+      <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+    </section>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help &amp; Rules</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <section class="help-section">
+      <h3 data-text="taxRuleHeading">Tax Calculation Basis</h3>
+      <div class="rule-list" role="group">
+        <button type="button" class="rule-btn" data-tax-rule="reform2025" data-text="taxRuleReform">FY2025–26 Reform</button>
+        <button type="button" class="rule-btn" data-tax-rule="classic" data-text="taxRuleClassic">Classic Baseline</button>
+      </div>
+      <p data-text="taxRuleNote"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="regionHeading">Applicable Region &amp; Disclaimer</h3>
+      <p data-text="regionNotice"></p>
+    </section>
+
+    <!-- web:install -->
+    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+    <p data-text="browserUpdates"></p>
+    <span id="updateStatus" role="status"></span>
+    <a id="offline" href="./offline.html" download="jp-income-wall.html">
+      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+    </a>
+    <p data-text="downloadHelp"></p>
+    <details id="versions">
+      <summary data-text="pastTitle">Version history</summary>
+      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+      <p data-text="pastHint"></p>
+      <p id="versionNotice" role="status" hidden></p>
+      <ul id="pastVersions"></ul>
+      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+    </details>
+    <h3>iPhone / iPad</h3>
+    <p data-text="installApple"></p>
+    <h3>Android</h3>
+    <p data-text="installAndroid"></p>
+    <!-- /web:install -->
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=jp-income-wall&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
+  </div>
+</body>
+</html>
