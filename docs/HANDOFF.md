@@ -45,3 +45,5 @@ node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs jp-income-wall
 ## 已知限制與下一步
 - 住民税均等割・国民健康保険料依日本各市町村實際規定略有差異，本試算採東京／全國基準目安。
 - 待轉正（移除 `Beta`）前可補齊 5 角色黑盒假人驗貨（Persona QA）與實機 Safari / Chrome 安裝測試。
+
+- 2026-12-27 (v002): 依 R105/R154 補齊 `[hidden] { display: none !important; }` / `#toast:not(:popover-open):not(.show)` 防護，`stability-lint` 0 錯誤與 `stability-smoke` 8/8 通過。
