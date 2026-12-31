@@ -1,22 +1,29 @@
 {
-  "name": "Japan Income Wall",
-  "short_name": "Income Wall",
-  "lang": "en",
-  "start_url": "./",
+  "name": "Japan Income Wall Calculator",
+  "short_name": "年収の壁 2026",
+  "description": "Offline Japan 2026 (Reiwa 8) annual income wall & safe shift calculator: ¥1.78M income tax wall, ¥1.36M dependent ceiling, ¥1.19M resident tax wall, and ¥1.06M/¥1.30M social insurance cliffs.",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f5f3ec",
-  "theme_color": "#f5f3ec",
+  "background_color": "#f7f7f4",
+  "theme_color": "#b91c1c",
   "icons": [
+    {
+      "src": "./icons/app-180.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
     {
       "src": "./icons/app-192.png",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     },
     {
       "src": "./icons/app-512.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }

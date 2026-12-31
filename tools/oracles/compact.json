@@ -1,0 +1,146 @@
+{
+  "appId": "jp-income-wall",
+  "defaultEvaluationDate": "2026-06-01",
+  "defaults": {
+    "annualSalaryJpy": "1500000",
+    "works20hPlusAtLargeFirm": "false",
+    "targetWallJpy": "1780000",
+    "hourlyWageJpy": "1200",
+    "shiftHours": "6"
+  },
+  "r230Probes": {
+    "amount": {
+      "digits": 0,
+      "decimal": ".",
+      "group": ",",
+      "allowGrouping": false,
+      "allowSpaceGrouping": false,
+      "signed": false,
+      "empty": null,
+      "zero": 0,
+      "grouped": [
+        "1,500,000",
+        null
+      ],
+      "min": "0",
+      "max": "20000000",
+      "extra": [
+        ["0", 0],
+        ["1060000", 1060000],
+        ["1360000", 1360000],
+        ["1780000", 1780000],
+        ["20000000", 20000000],
+        ["-1", null],
+        ["1500000.5", null]
+      ],
+      "basis": "JP-INCOME-WALL: Exact whole-JPY integer parser (0..20000000, ungrouped, unsigned, 0 decimal places)"
+    },
+    "fields": {
+      "annualSalaryField": {
+        "field": "annualSalaryJpy",
+        "outputId": "netTakeHomeJpy",
+        "evaluationDate": "2026-06-01",
+        "valid": ["1500000", 1202215],
+        "cases": [["", null], ["-1", null], ["20000001", null], ["1,500,000", null], ["1500000.5", null]],
+        "basis": "Annual gross salary in JPY (0..20000000, ungrouped whole yen)"
+      },
+      "largeFirmField": {
+        "field": "works20hPlusAtLargeFirm",
+        "outputId": "crosses106Wall",
+        "evaluationDate": "2026-06-01",
+        "valid": ["true", true],
+        "cases": [["", null], ["yes", null], ["1", null]],
+        "basis": "Large firm >=51 employees & >=20h/wk boolean enum (false | true)"
+      },
+      "targetWallField": {
+        "field": "targetWallJpy",
+        "outputId": "headroomToTargetJpy",
+        "evaluationDate": "2026-06-01",
+        "valid": ["1780000", 280000],
+        "cases": [["", null], ["1030000", null], ["1600000", null]],
+        "basis": "Target 2026 statutory wall enum (1060000 | 1190000 | 1300000 | 1360000 | 1780000)"
+      },
+      "hourlyWageField": {
+        "field": "hourlyWageJpy",
+        "outputId": "safeHoursTenths",
+        "evaluationDate": "2026-06-01",
+        "valid": ["1200", 2333],
+        "cases": [["", null], ["499", null], ["20001", null], ["1,200", null], ["1200.5", null]],
+        "basis": "Hourly wage in JPY (500..20000, ungrouped whole yen)"
+      },
+      "shiftHoursField": {
+        "field": "shiftHours",
+        "outputId": "safeShiftsTenths",
+        "evaluationDate": "2026-06-01",
+        "valid": ["6", 388],
+        "cases": [["", null], ["3", null], ["10", null]],
+        "basis": "Shift length enum (4 | 5 | 6 | 8 hours)"
+      }
+    },
+    "boundaries": {
+      "wall130SocialInsCliff": {
+        "field": "annualSalaryJpy",
+        "outputId": "crosses130Wall",
+        "evaluationDate": "2026-06-01",
+        "before": ["1299999", false],
+        "at": ["1300000", true],
+        "after": ["1300001", true],
+        "basis": "130万円 social insurance cliff: >= 1,300,000 crosses Category 3 dependent wall"
+      },
+      "wall136DependentCeiling": {
+        "field": "annualSalaryJpy",
+        "outputId": "crossesDependentTaxWall",
+        "evaluationDate": "2026-06-01",
+        "before": ["1359999", false],
+        "at": ["1360000", false],
+        "after": ["1360001", true],
+        "basis": "2026 Reiwa 8 tax dependent/spouse ceiling: <= 1,360,000 inside, > 1,360,000 crosses"
+      },
+      "wall178IncomeTax2026": {
+        "field": "annualSalaryJpy",
+        "outputId": "crossesIncomeTaxWall2026",
+        "evaluationDate": "2026-06-01",
+        "before": ["1779999", false],
+        "at": ["1780000", false],
+        "after": ["1780001", true],
+        "basis": "2026 Reiwa 8 178万円 income tax wall: <= 1,780,000 is ¥0 income tax, > 1,780,000 crosses"
+      }
+    }
+  },
+  "cases": [
+    ["O01", "LAW-SPEC Case 1: ¥1,050,000 large firm — below all 5 walls", {"annualSalaryJpy": "1050000", "works20hPlusAtLargeFirm": "true"}, {"crosses106Wall": false, "crossesResidentTaxWall": false, "crosses130Wall": false, "crossesDependentTaxWall": false, "crossesIncomeTaxWall2026": false, "wallsCrossedCount": 0, "employmentDeductionJpy": 740000, "socialInsuranceJpy": 0, "incomeTaxJpy": 0, "residentTaxJpy": 0, "totalDeductionJpy": 0, "netTakeHomeJpy": 1050000, "effectiveBurdenBps": 0}, "Below ¥1.06M even at large firm -> ¥0 tax & insurance, net ¥1,050,000"],
+    ["O02", "LAW-SPEC Case 2: ¥1,300,000 general — crosses 130万 social ins & 119万 resident tax, inside 136万 & 178万", {"annualSalaryJpy": "1300000", "works20hPlusAtLargeFirm": "false"}, {"crosses106Wall": false, "crossesResidentTaxWall": true, "crosses130Wall": true, "crossesDependentTaxWall": false, "crossesIncomeTaxWall2026": false, "wallsCrossedCount": 2, "socialInsuranceJpy": 267650, "incomeTaxJpy": 0, "residentTaxJpy": 5000, "totalDeductionJpy": 272650, "netTakeHomeJpy": 1027350, "effectiveBurdenBps": 2097}, "NHI base 130k -> NHI 63,650 + NP 204,000 = 267,650; Res tax 5,000; Net 1,027,350"],
+    ["O03", "LAW-SPEC Case 3: ¥1,360,000 exact — still inside 2026 136万円 tax dependent ceiling", {"annualSalaryJpy": "1360000", "works20hPlusAtLargeFirm": "false"}, {"crosses106Wall": false, "crossesResidentTaxWall": true, "crosses130Wall": true, "crossesDependentTaxWall": false, "crossesIncomeTaxWall2026": false, "wallsCrossedCount": 2, "socialInsuranceJpy": 273950, "incomeTaxJpy": 0, "residentTaxJpy": 5000, "totalDeductionJpy": 278950, "netTakeHomeJpy": 1081050}, "Exact 1,360,000 -> crossesDependentTaxWall=false; NHI 69,950 + NP 204,000 = 273,950"],
+    ["O04", "LAW-SPEC Case 4: ¥1,780,000 exact — 2026 income tax still ¥0 (fixes legacy 2025 ¥9,189 bug)", {"annualSalaryJpy": "1780000", "works20hPlusAtLargeFirm": "false"}, {"crosses106Wall": false, "crossesResidentTaxWall": true, "crosses130Wall": true, "crossesDependentTaxWall": true, "crossesIncomeTaxWall2026": false, "wallsCrossedCount": 3, "socialInsuranceJpy": 318050, "taxableIncomeJpy": 0, "incomeTaxJpy": 0, "residentTaxJpy": 34195, "totalDeductionJpy": 352245, "netTakeHomeJpy": 1427755}, "1,780,000 - 740k - 1,040k = 0 -> incomeTaxJpy=0; Res tax 5,000 + floor(291,950*0.1)=34,195"],
+    ["O05", "LAW-SPEC Case 5: ¥1,780,001 — crosses 2026 178万円 income tax wall", {"annualSalaryJpy": "1780001", "works20hPlusAtLargeFirm": "false"}, {"crossesDependentTaxWall": true, "crossesIncomeTaxWall2026": true, "wallsCrossedCount": 4, "taxableIncomeJpy": 0, "incomeTaxJpy": 0}, "1,780,001 > 1,780,000 -> crossesIncomeTaxWall2026=true (actual tax 0 after social ins deduction)"],
+    ["O06", "Default scenario: ¥1,500,000 general, target ¥1,780,000, ¥1,200/h, 6h shift", {}, {"crosses106Wall": false, "crossesResidentTaxWall": true, "crosses130Wall": true, "crossesDependentTaxWall": true, "crossesIncomeTaxWall2026": false, "wallsCrossedCount": 3, "employmentDeductionJpy": 740000, "socialInsuranceJpy": 288650, "incomeTaxJpy": 0, "residentTaxJpy": 9135, "totalDeductionJpy": 297785, "netTakeHomeJpy": 1202215, "effectiveBurdenBps": 1985, "headroomToTargetJpy": 280000, "safeHoursTenths": 2333, "safeShiftsTenths": 388}, "Default: NHI 84,650 + NP 204k = 288,650; Res 9,135; Net 1,202,215; Headroom 280k = 233.3h / 38.8 shifts"],
+    ["O07", "Zero salary: ¥0 yields zero deductions and 0 bps burden", {"annualSalaryJpy": "0"}, {"wallsCrossedCount": 0, "employmentDeductionJpy": 0, "socialInsuranceJpy": 0, "incomeTaxJpy": 0, "residentTaxJpy": 0, "totalDeductionJpy": 0, "netTakeHomeJpy": 0, "effectiveBurdenBps": 0}, "Zero salary edge case"],
+    ["O08", "Partial employment deduction: ¥500,000 (< ¥740,000 min)", {"annualSalaryJpy": "500000"}, {"employmentDeductionJpy": 500000, "totalDeductionJpy": 0, "netTakeHomeJpy": 500000, "wallsCrossedCount": 0}, "min(500k, 740k) = 500,000"],
+    ["O09", "Exact minimum employment deduction: ¥740,000", {"annualSalaryJpy": "740000"}, {"employmentDeductionJpy": 740000, "totalDeductionJpy": 0, "netTakeHomeJpy": 740000, "wallsCrossedCount": 0}, "min(740k, 740k) = 740,000"],
+    ["O10", "1 yen below 106万 wall at large firm: ¥1,059,999", {"annualSalaryJpy": "1059999", "works20hPlusAtLargeFirm": "true"}, {"crosses106Wall": false, "wallsCrossedCount": 0, "socialInsuranceJpy": 0, "netTakeHomeJpy": 1059999}, "1,059,999 < 1,060,000 -> crosses106Wall=false"],
+    ["O11", "Exact 106万 wall at large firm: ¥1,060,000 (14.8% employee shakai hoken)", {"annualSalaryJpy": "1060000", "works20hPlusAtLargeFirm": "true"}, {"crosses106Wall": true, "crossesResidentTaxWall": false, "wallsCrossedCount": 1, "socialInsuranceJpy": 156880, "incomeTaxJpy": 0, "residentTaxJpy": 0, "netTakeHomeJpy": 903120, "effectiveBurdenBps": 1480}, "1,060,000 * 14.8% = 156,880; net 903,120"],
+    ["O12", "¥1,060,000 at small firm (largeFirm=false): no 106万 cliff", {"annualSalaryJpy": "1060000", "works20hPlusAtLargeFirm": "false"}, {"crosses106Wall": false, "wallsCrossedCount": 0, "socialInsuranceJpy": 0, "netTakeHomeJpy": 1060000}, "Small firm avoids 106万 shakai hoken cliff"],
+    ["O13", "Exact 119万 resident tax wall: ¥1,190,000 (still ¥0 resident tax)", {"annualSalaryJpy": "1190000", "works20hPlusAtLargeFirm": "false"}, {"crossesResidentTaxWall": false, "residentTaxJpy": 0, "totalDeductionJpy": 0, "netTakeHomeJpy": 1190000}, "1,190,000 <= 1,190,000 -> residentTaxJpy=0"],
+    ["O14", "1 yen above 119万 resident tax wall: ¥1,190,001", {"annualSalaryJpy": "1190001", "works20hPlusAtLargeFirm": "false"}, {"crossesResidentTaxWall": true, "wallsCrossedCount": 1, "socialInsuranceJpy": 0, "residentTaxJpy": 7000, "netTakeHomeJpy": 1183001}, "taxableRes=1,190,001-740k-430k=20,001 -> 5,000+2,000=7,000"],
+    ["O15", "1 yen below 130万 social insurance cliff: ¥1,299,999", {"annualSalaryJpy": "1299999", "works20hPlusAtLargeFirm": "false"}, {"crossesResidentTaxWall": true, "crosses130Wall": false, "wallsCrossedCount": 1, "socialInsuranceJpy": 0, "residentTaxJpy": 17999, "netTakeHomeJpy": 1282000}, "taxableRes=129,999 -> 5,000+12,999=17,999; net 1,282,000"],
+    ["O16", "¥1,300,000 at large firm: uses 14.8% employee social insurance instead of NHI+NP", {"annualSalaryJpy": "1300000", "works20hPlusAtLargeFirm": "true"}, {"crosses106Wall": true, "crossesResidentTaxWall": true, "crosses130Wall": true, "wallsCrossedCount": 3, "socialInsuranceJpy": 192400, "residentTaxJpy": 5000, "totalDeductionJpy": 197400, "netTakeHomeJpy": 1102600}, "1,300,000 * 14.8% = 192,400 (saves ¥75,250 vs NHI+NP)"],
+    ["O17", "1 yen above 136万 dependent wall: ¥1,360,001", {"annualSalaryJpy": "1360001", "works20hPlusAtLargeFirm": "false"}, {"crossesDependentTaxWall": true, "crossesIncomeTaxWall2026": false, "wallsCrossedCount": 3}, "1,360,001 > 1,360,000 -> crossesDependentTaxWall=true"],
+    ["O18", "2025 legacy 160万円 threshold regression check: ¥1,600,000 has ¥0 income tax in 2026", {"annualSalaryJpy": "1600000", "works20hPlusAtLargeFirm": "false"}, {"crossesIncomeTaxWall2026": false, "taxableIncomeJpy": 0, "incomeTaxJpy": 0, "socialInsuranceJpy": 299150, "residentTaxJpy": 18085, "netTakeHomeJpy": 1282765}, "Reiwa 8 178万 wall -> ¥0 income tax at ¥1.60M"],
+    ["O19", "¥1,780,000 at large firm: ¥0 income tax, 14.8% social ins", {"annualSalaryJpy": "1780000", "works20hPlusAtLargeFirm": "true"}, {"crosses106Wall": true, "crossesIncomeTaxWall2026": false, "wallsCrossedCount": 4, "socialInsuranceJpy": 263440, "incomeTaxJpy": 0, "residentTaxJpy": 39656, "totalDeductionJpy": 303096, "netTakeHomeJpy": 1476904}, "1,780,000 * 14.8% = 263,440; Res 5,000 + floor(346,560*0.1)=39,656"],
+    ["O20", "¥1,900,000 pivot of employment deduction: empDed=740,000, incomeTax=0 after socIns", {"annualSalaryJpy": "1900000", "works20hPlusAtLargeFirm": "false"}, {"crossesIncomeTaxWall2026": true, "employmentDeductionJpy": 740000, "socialInsuranceJpy": 330650, "taxableIncomeJpy": 0, "incomeTaxJpy": 0, "residentTaxJpy": 44935, "netTakeHomeJpy": 1524415}, "NHI base 730k -> socIns 330,650; taxableInc=max(0, 120k-330.65k)=0"],
+    ["O21", "¥2,200,000 general: positive national income tax in 5.105% bracket", {"annualSalaryJpy": "2200000", "works20hPlusAtLargeFirm": "false"}, {"employmentDeductionJpy": 740000, "socialInsuranceJpy": 362150, "taxableIncomeJpy": 57850, "incomeTaxJpy": 2953, "residentTaxJpy": 71785, "totalDeductionJpy": 436888, "netTakeHomeJpy": 1763112}, "taxableInc=57,850 * 5.105% = 2,953.24 -> 2,953"],
+    ["O22", "¥2,200,000 large firm: higher taxable income due to lower 14.8% social ins", {"annualSalaryJpy": "2200000", "works20hPlusAtLargeFirm": "true"}, {"employmentDeductionJpy": 740000, "socialInsuranceJpy": 325600, "taxableIncomeJpy": 94400, "incomeTaxJpy": 4819, "residentTaxJpy": 75440, "totalDeductionJpy": 405859, "netTakeHomeJpy": 1794141}, "taxableInc=94,400 * 5.105% = 4,819.12 -> 4,819"],
+    ["O23", "¥2,500,000 large firm: above ¥2.2M employment deduction formula (30%+80k=830k)", {"annualSalaryJpy": "2500000", "works20hPlusAtLargeFirm": "true"}, {"employmentDeductionJpy": 830000, "socialInsuranceJpy": 370000, "taxableIncomeJpy": 260000, "incomeTaxJpy": 13273, "residentTaxJpy": 92000, "totalDeductionJpy": 475273, "netTakeHomeJpy": 2024727}, "empDed=830k; socIns=370k; taxableInc=260k -> 13,273"],
+    ["O24", "¥3,000,000 large firm: 5.105% bracket", {"annualSalaryJpy": "3000000", "works20hPlusAtLargeFirm": "true"}, {"employmentDeductionJpy": 980000, "socialInsuranceJpy": 444000, "taxableIncomeJpy": 536000, "incomeTaxJpy": 27362, "residentTaxJpy": 119600, "totalDeductionJpy": 590962, "netTakeHomeJpy": 2409038}, "empDed=980k; socIns=444k; taxableInc=536k -> 27,362"],
+    ["O25", "¥5,000,000 large firm: upper 5.105% bracket", {"annualSalaryJpy": "5000000", "works20hPlusAtLargeFirm": "true"}, {"employmentDeductionJpy": 1580000, "socialInsuranceJpy": 740000, "taxableIncomeJpy": 1640000, "incomeTaxJpy": 83722, "residentTaxJpy": 230000, "totalDeductionJpy": 1053722, "netTakeHomeJpy": 3946278}, "empDed=1,580k; socIns=740k; taxableInc=1,640k -> 83,722"],
+    ["O26", "¥6,000,000 large firm: enters 10.21% second NTA bracket", {"annualSalaryJpy": "6000000", "works20hPlusAtLargeFirm": "true"}, {"employmentDeductionJpy": 1880000, "socialInsuranceJpy": 888000, "taxableIncomeJpy": 2192000, "incomeTaxJpy": 124255}, "1,950k*5.105% + 242k*10.21% = 124,255.70 -> 124,255"],
+    ["O27", "¥8,500,000 large firm: hits ¥1,950,000 employment deduction cap & 20.42% bracket", {"annualSalaryJpy": "8500000", "works20hPlusAtLargeFirm": "true"}, {"employmentDeductionJpy": 1950000, "socialInsuranceJpy": 1258000, "taxableIncomeJpy": 4252000, "incomeTaxJpy": 431780}, "empDed capped at 1,950k; taxableInc=4,252k -> 431,780"],
+    ["O28", "Shift planning: target 106万, salary 90万, ¥1,200/h, 4h shift", {"annualSalaryJpy": "900000", "targetWallJpy": "1060000", "hourlyWageJpy": "1200", "shiftHours": "4"}, {"headroomToTargetJpy": 160000, "safeHoursTenths": 1333, "safeShiftsTenths": 333}, "160,000 / 1,200 = 133.3h; / 4,800 = 33.3 shifts"],
+    ["O29", "Shift planning: target 119万, salary 100万, ¥1,500/h, 5h shift", {"annualSalaryJpy": "1000000", "targetWallJpy": "1190000", "hourlyWageJpy": "1500", "shiftHours": "5"}, {"headroomToTargetJpy": 190000, "safeHoursTenths": 1266, "safeShiftsTenths": 253}, "190,000 / 1,500 = 126.6h; / 7,500 = 25.3 shifts"],
+    ["O30", "Shift planning: target 130万, salary 110万, ¥1,000/h, 8h shift", {"annualSalaryJpy": "1100000", "targetWallJpy": "1300000", "hourlyWageJpy": "1000", "shiftHours": "8"}, {"headroomToTargetJpy": 200000, "safeHoursTenths": 2000, "safeShiftsTenths": 250}, "200,000 / 1,000 = 200.0h; / 8,000 = 25.0 shifts"],
+    ["O31", "Shift planning: exact at target 136万 -> 0 headroom, 0 safe hours", {"annualSalaryJpy": "1360000", "targetWallJpy": "1360000"}, {"headroomToTargetJpy": 0, "safeHoursTenths": 0, "safeShiftsTenths": 0}, "Exact at ceiling -> 0 remaining room"],
+    ["O32", "Over target wall: salary 150万 vs target 130万 -> negative headroom -200,000", {"annualSalaryJpy": "1500000", "targetWallJpy": "1300000"}, {"headroomToTargetJpy": -200000, "safeHoursTenths": 0, "safeShiftsTenths": 0}, "Over target by ¥200,000 -> safeHoursTenths=0"],
+    ["O33", "Minimum hourly wage boundary: ¥500/h, 5h shift, ¥50,000 headroom", {"annualSalaryJpy": "1730000", "targetWallJpy": "1780000", "hourlyWageJpy": "500", "shiftHours": "5"}, {"headroomToTargetJpy": 50000, "safeHoursTenths": 1000, "safeShiftsTenths": 200}, "50,000 / 500 = 100.0h; / 2,500 = 20.0 shifts"],
+    ["O34", "Maximum hourly wage boundary: ¥20,000/h, 8h shift, ¥200,000 headroom", {"annualSalaryJpy": "1580000", "targetWallJpy": "1780000", "hourlyWageJpy": "20000", "shiftHours": "8"}, {"headroomToTargetJpy": 200000, "safeHoursTenths": 100, "safeShiftsTenths": 12}, "200,000 / 20,000 = 10.0h; / 160,000 = 1.2 shifts"]
+  ]
+}

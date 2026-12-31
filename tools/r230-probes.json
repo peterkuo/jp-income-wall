@@ -1,0 +1,243 @@
+{
+  "amount": {
+    "digits": 0,
+    "decimal": ".",
+    "group": ",",
+    "allowGrouping": false,
+    "allowSpaceGrouping": false,
+    "signed": false,
+    "empty": null,
+    "zero": 0,
+    "grouped": [
+      "1,500,000",
+      null
+    ],
+    "min": "0",
+    "max": "20000000",
+    "extra": [
+      [
+        "0",
+        0
+      ],
+      [
+        "1060000",
+        1060000
+      ],
+      [
+        "1360000",
+        1360000
+      ],
+      [
+        "1780000",
+        1780000
+      ],
+      [
+        "20000000",
+        20000000
+      ],
+      [
+        "-1",
+        null
+      ],
+      [
+        "1500000.5",
+        null
+      ]
+    ],
+    "basis": "JP-INCOME-WALL: Exact whole-JPY integer parser (0..20000000, ungrouped, unsigned, 0 decimal places)"
+  },
+  "fields": {
+    "annualSalaryField": {
+      "field": "annualSalaryJpy",
+      "outputId": "netTakeHomeJpy",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "1500000",
+        1202215
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "-1",
+          null
+        ],
+        [
+          "20000001",
+          null
+        ],
+        [
+          "1,500,000",
+          null
+        ],
+        [
+          "1500000.5",
+          null
+        ]
+      ],
+      "basis": "Annual gross salary in JPY (0..20000000, ungrouped whole yen)"
+    },
+    "largeFirmField": {
+      "field": "works20hPlusAtLargeFirm",
+      "outputId": "crosses106Wall",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "true",
+        true
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "yes",
+          null
+        ],
+        [
+          "1",
+          null
+        ]
+      ],
+      "basis": "Large firm >=51 employees & >=20h/wk boolean enum (false | true)"
+    },
+    "targetWallField": {
+      "field": "targetWallJpy",
+      "outputId": "headroomToTargetJpy",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "1780000",
+        280000
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "1030000",
+          null
+        ],
+        [
+          "1600000",
+          null
+        ]
+      ],
+      "basis": "Target 2026 statutory wall enum (1060000 | 1190000 | 1300000 | 1360000 | 1780000)"
+    },
+    "hourlyWageField": {
+      "field": "hourlyWageJpy",
+      "outputId": "safeHoursTenths",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "1200",
+        2333
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "499",
+          null
+        ],
+        [
+          "20001",
+          null
+        ],
+        [
+          "1,200",
+          null
+        ],
+        [
+          "1200.5",
+          null
+        ]
+      ],
+      "basis": "Hourly wage in JPY (500..20000, ungrouped whole yen)"
+    },
+    "shiftHoursField": {
+      "field": "shiftHours",
+      "outputId": "safeShiftsTenths",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "6",
+        388
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "3",
+          null
+        ],
+        [
+          "10",
+          null
+        ]
+      ],
+      "basis": "Shift length enum (4 | 5 | 6 | 8 hours)"
+    }
+  },
+  "boundaries": {
+    "wall130SocialInsCliff": {
+      "field": "annualSalaryJpy",
+      "outputId": "crosses130Wall",
+      "evaluationDate": "2026-06-01",
+      "before": [
+        "1299999",
+        false
+      ],
+      "at": [
+        "1300000",
+        true
+      ],
+      "after": [
+        "1300001",
+        true
+      ],
+      "basis": "130万円 social insurance cliff: >= 1,300,000 crosses Category 3 dependent wall"
+    },
+    "wall136DependentCeiling": {
+      "field": "annualSalaryJpy",
+      "outputId": "crossesDependentTaxWall",
+      "evaluationDate": "2026-06-01",
+      "before": [
+        "1359999",
+        false
+      ],
+      "at": [
+        "1360000",
+        false
+      ],
+      "after": [
+        "1360001",
+        true
+      ],
+      "basis": "2026 Reiwa 8 tax dependent/spouse ceiling: <= 1,360,000 inside, > 1,360,000 crosses"
+    },
+    "wall178IncomeTax2026": {
+      "field": "annualSalaryJpy",
+      "outputId": "crossesIncomeTaxWall2026",
+      "evaluationDate": "2026-06-01",
+      "before": [
+        "1779999",
+        false
+      ],
+      "at": [
+        "1780000",
+        false
+      ],
+      "after": [
+        "1780001",
+        true
+      ],
+      "basis": "2026 Reiwa 8 178万円 income tax wall: <= 1,780,000 is ¥0 income tax, > 1,780,000 crosses"
+    }
+  }
+}

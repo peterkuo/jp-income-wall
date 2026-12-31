@@ -1,22 +1,26 @@
 <!doctype html>
-<html lang="en">
+<html lang="ja" data-region="JP">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
-  <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="Japan Income Wall Take-Home Radar — plots net take-home cliffs across Japan's 103/106/130/150万 tax and social insurance walls and calculates remaining safe part-time shift hours.">
+  <meta name="theme-color" content="#b91c1c">
+  <meta name="description" content="令和8年（2026年）日本の年収の壁（所得税178万円・扶養136万円・住民税119万円・社会保険106万円/130万円）と手取り目安・安全残シフト数をオフラインで即試算。">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Japan Income Wall Calculator">
-  <meta property="og:description" content="Plot net take-home cliffs across Japan's 103/106/130/150万 walls and calculate remaining safe part-time shift hours offline.">
-  <title>Japan Income Wall Calculator</title>
+  <meta property="og:title" content="年収の壁・安全シフト計算（2026 / 令和8年）">
+  <meta property="og:description" content="Offline Japan 2026 (Reiwa 8) annual income wall &amp; safe shift calculator: ¥1.78M income tax wall, ¥1.36M dependent ceiling, ¥1.19M resident tax, ¥1.06M/¥1.30M social insurance.">
+  <title>年収の壁・安全シフト計算（2026 / 令和8年）</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: https://taione.goatcounter.com; font-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
   <!-- web:head -->
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="icon" href="./icons/app-192.png">
+  <link rel="icon" href="./icons/app-192.png" sizes="192x192" type="image/png">
   <link rel="apple-touch-icon" href="./icons/app-180.png">
   <link rel="stylesheet" href="./style.css">
   <script defer src="./version.js"></script>
   <script defer src="./locales.js"></script>
+  <script defer src="./calc-kit.js"></script>
+  <script defer src="./calc-shell.js"></script>
+  <script defer src="./calc-descriptor.js"></script>
   <script defer src="./calc.js"></script>
   <script defer src="./app.js"></script>
   <script defer src="./site.js"></script>
@@ -25,207 +29,205 @@
   <!-- /web:head -->
 </head>
 <body>
-  <main>
+  <a class="skip-link" href="#main" data-text="skipToMain">計算フォームへ移動</a>
+  <main id="main">
     <header class="topbar">
       <div class="brand">
         <div class="title-row">
-          <strong id="appTitle">Japan Income Wall</strong>
-          <span class="region-badge" data-text="regionBadge">JP Only</span>
+          <svg class="brand-ico" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="2" y="2" width="20" height="20" rx="5"></rect>
+            <path d="M7 7l5 5 5-5M12 12v6M8 14h8M8 17h8" fill="none"></path>
+          </svg>
+          <strong data-text="appName">年収の壁・安全シフト計算</strong>
         </div>
-        <span class="ver-wrap" dir="ltr">
-          <small id="version"></small>
-          <small class="beta-tag">· Beta</small>
-          <small class="byline">by TaiOne</small>
-        </span>
+        <span class="sub" data-text="appSub">2026（令和8年）所得税178万 · 扶養136万 · 住民税119万 · 社保106/130万</span>
       </div>
       <div class="top-actions">
-        <select id="language" aria-label="Language"></select>
-        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+        <label class="sr-only" for="langSelect" data-text="langLabel">言語</label>
+        <select id="langSelect" class="lang-select" aria-label="Language">
+          <option value="ja" selected>日本語</option>
+          <option value="en">EN</option>
+          <option value="zh-TW">繁體中文</option>
+        </select>
+        <a id="offline" class="btn-ghost" href="./offline.html" download="jp-income-wall-offline.html" data-text="offlineSave" data-title="offlineTitle">オフライン版</a>
+        <button id="aboutBtn" type="button" class="btn-ghost" data-text="about">このツールについて</button>
       </div>
     </header>
 
-    <section class="card hero-card" aria-live="polite">
-      <div class="hero-head">
-        <span class="label" data-text="heroLabel">Remaining safe shift hours</span>
-        <span id="statusPill" class="status-pill" data-status="safe">Safe zone</span>
-      </div>
-      <div class="hero-metric">
-        <output id="safeHoursValue" dir="ltr">0.0 h</output>
-        <span id="shiftsApprox" class="sub-metric"></span>
-      </div>
-      <div class="hero-foot">
-        <span id="headroomLabel" class="muted" data-text="headroomLabel">Headroom to wall</span>
-        <strong id="headroomValue" class="num" dir="ltr">¥0</strong>
-      </div>
-      <div class="shift-pills" role="group" aria-label="Shift duration">
-        <span class="shift-label" data-text="shiftLenLabel">Hours per shift</span>
-        <div class="pill-row">
-          <button type="button" class="pill-sm" data-shift="4">4h</button>
-          <button type="button" class="pill-sm" data-shift="5">5h</button>
-          <button type="button" class="pill-sm" data-shift="6">6h</button>
-          <button type="button" class="pill-sm" data-shift="8">8h</button>
-        </div>
-      </div>
+    <div class="law-banner" role="note">
+      <span class="law-pill" data-text="lawBadge">国税庁・厚労省 2026（令和8年）：所得税の壁 178万円 · 扶養/配偶者上限 136万円 · 住民税目安 119万円 · 社会保険 106万円／130万円</span>
+    </div>
+
+    <div id="alertHost" class="alert-host" aria-live="polite"></div>
+
+    <section class="mobile-summary-strip" aria-label="試算サマリー">
+      <div class="ms-item"><span data-text="msNet">手取目安</span><strong id="msNetVal">¥1,202,215</strong></div>
+      <div class="ms-item"><span data-text="msWalls">超えた壁</span><strong id="msWallsVal">3 / 5</strong></div>
+      <div class="ms-item"><span data-text="msSafeHours">安全残時間</span><strong id="msSafeHoursVal">233.3 h</strong></div>
     </section>
 
-    <section class="card controls-card">
-      <div class="field">
-        <span class="label" data-text="wallLabel">Target ceiling</span>
-        <div class="wall-grid" role="group">
-          <button type="button" class="seg-btn" data-wall="1030000">
-            <strong data-text="wall103">¥1.03M</strong>
-            <small data-text="wall103Sub">Tax / Allowance</small>
-          </button>
-          <button type="button" class="seg-btn" data-wall="1060000">
-            <strong data-text="wall106">¥1.06M</strong>
-            <small data-text="wall106Sub">51+ Emp. Ins.</small>
-          </button>
-          <button type="button" class="seg-btn" data-wall="1300000">
-            <strong data-text="wall130">¥1.30M</strong>
-            <small data-text="wall130Sub">Dependent Cap</small>
-          </button>
-          <button type="button" class="seg-btn" data-wall="1500000">
-            <strong data-text="wall150">¥1.50M</strong>
-            <small data-text="wall150Sub">Spouse Ded.</small>
-          </button>
+    <div class="calc-grid">
+      <section class="panel inputs-panel" aria-labelledby="inputsHeading">
+        <div class="section-head">
+          <h1 id="inputsHeading" data-text="inputsHeading">年収・勤務条件と目標シフト（2026）</h1>
+          <button id="resetBtn" type="button" class="btn-sm" data-text="resetBtn">リセット</button>
         </div>
-      </div>
 
-      <div class="field">
-        <span class="label" data-text="insModeLabel">Workplace insurance rule</span>
-        <div class="mode-row" role="group">
-          <button type="button" class="mode-btn" data-ins="130" data-text="insMode130">General / Student (¥1.30M cliff)</button>
-          <button type="button" class="mode-btn" data-ins="106" data-text="insMode106">51+ Staff, ≥20h/wk (¥1.06M cliff)</button>
+        <div class="preset-row" role="group" aria-label="プリセット">
+          <button type="button" class="chip" data-preset="partTime150" data-text="presetPartTime150">年収150万・一般</button>
+          <button type="button" class="chip" data-preset="largeFirm105" data-text="presetLargeFirm105">105万・51人以上</button>
+          <button type="button" class="chip" data-preset="dependent136" data-text="presetDependent136">136万・扶養上限</button>
+          <button type="button" class="chip" data-preset="taxWall178" data-text="presetTaxWall178">178万・所得税の壁</button>
         </div>
-      </div>
 
-      <div class="num-grid">
-        <div class="field">
-          <label for="wage" class="label" data-text="wageLabel">Hourly wage (JPY)</label>
-          <div class="stepper">
-            <button id="wageDown" type="button" aria-label="-50">−50</button>
-            <input id="wage" type="number" inputmode="numeric" min="500" max="20000" step="10" value="1200">
-            <button id="wageUp" type="button" aria-label="+50">+50</button>
+        <div class="fields-grid">
+          <div class="field">
+            <label for="annualSalaryJpy" data-text="lblAnnualSalary">年間給与収入（円）</label>
+            <input id="annualSalaryJpy" name="annualSalaryJpy" type="text" inputmode="numeric" autocomplete="off" value="1500000">
+            <small class="hint" data-text="hintAnnualSalary">整数の円（0–20,000,000、カンマなし）。</small>
+          </div>
+
+          <div class="field">
+            <label for="hourlyWageJpy" data-text="lblHourlyWage">時給（円）</label>
+            <input id="hourlyWageJpy" name="hourlyWageJpy" type="text" inputmode="numeric" autocomplete="off" value="1200">
+            <small class="hint" data-text="hintHourlyWage">目標の壁までの残り安全時間・シフト数を算出（500–20,000円）。</small>
+          </div>
+
+          <div class="field field-wide">
+            <label for="works20hPlusAtLargeFirm" data-text="lblLargeFirm">勤務先の社会保険適用（106万円要件）</label>
+            <select id="works20hPlusAtLargeFirm" name="works20hPlusAtLargeFirm">
+              <option value="false" data-text="largeFirmNo" selected>一般・中小企業（130万円の壁）</option>
+              <option value="true" data-text="largeFirmYes">51人以上・週20h以上（106万円）</option>
+            </select>
+            <small class="hint" data-text="hintLargeFirm">従業員51人以上かつ週20時間以上・非学生の場合は106万円（月額8.8万円）から社会保険加入対象。</small>
+          </div>
+
+          <div class="field field-wide">
+            <label for="targetWallJpy" data-text="lblTargetWall">目標とする年収上限（安全シフト計算）</label>
+            <select id="targetWallJpy" name="targetWallJpy">
+              <option value="1060000" data-text="wallOpt106">106万円（大企業 社会保険）</option>
+              <option value="1190000" data-text="wallOpt119">119万円（住民税の壁）</option>
+              <option value="1300000" data-text="wallOpt130">130万円（扶養 社会保険）</option>
+              <option value="1360000" data-text="wallOpt136">136万円（税制 扶養上限）</option>
+              <option value="1780000" data-text="wallOpt178" selected>178万円（2026 所得税の壁）</option>
+            </select>
+            <small class="hint" data-text="hintTargetWall">目標上限までの余裕額から残り安全時間・シフト数を計算します。</small>
+          </div>
+
+          <div class="field field-wide">
+            <label for="shiftHours" data-text="lblShiftHours">1シフトあたりの勤務時間</label>
+            <select id="shiftHours" name="shiftHours">
+              <option value="4" data-text="shift4">4時間 / シフト</option>
+              <option value="5" data-text="shift5">5時間 / シフト</option>
+              <option value="6" data-text="shift6" selected>6時間 / シフト</option>
+              <option value="8" data-text="shift8">8時間 / シフト</option>
+            </select>
+            <small class="hint" data-text="hintShiftHours">安全シフト数の換算基準。</small>
           </div>
         </div>
 
-        <div class="field">
-          <label for="ytd" class="label" data-text="ytdLabel">Earned YTD (10k JPY)</label>
-          <div class="stepper">
-            <button id="ytdDown" type="button" aria-label="-5">−5</button>
-            <input id="ytd" type="number" inputmode="decimal" min="0" max="300" step="0.5" value="82">
-            <button id="ytdUp" type="button" aria-label="+5">+5</button>
+        <div class="storage-bar">
+          <label class="toggle-label">
+            <input id="saveToggle" type="checkbox">
+            <span data-text="saveToggle">このブラウザに保存</span>
+          </label>
+          <div class="clear-controls">
+            <button id="clearSavedBtn" type="button" class="btn-sm" hidden data-text="clearSaved">保存データを削除</button>
+            <button id="confirmClearBtn" type="button" class="btn-sm btn-danger" hidden data-text="confirmClear">本当に削除？</button>
+            <button id="cancelClearBtn" type="button" class="btn-sm" hidden data-text="cancelBtn">キャンセル</button>
           </div>
-          <input id="ytdRange" type="range" min="0" max="200" step="0.5" value="82" aria-label="Earned YTD slider">
-          <small id="ytdEquiv" class="muted num"></small>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <section class="card chart-card">
-      <div class="chart-head">
-        <h2 class="chart-title" data-text="chartTitle">Take-Home Cliff Radar (¥800k–¥2.00M)</h2>
-        <div class="legend" dir="ltr">
-          <span class="leg-item"><i class="swatch swatch-net"></i><span data-text="chartLegendNet">Net</span></span>
-          <span class="leg-item"><i class="swatch swatch-gross"></i><span data-text="chartLegendGross">100%</span></span>
-          <span class="leg-item"><i class="swatch swatch-dead"></i><span data-text="chartLegendDeadzone">Deadzone</span></span>
+      <section class="panel results-panel" aria-labelledby="resultsHeading">
+        <div class="section-head">
+          <h2 id="resultsHeading" data-text="resultsHeading">2026（令和8年）年収の壁・手取り判定</h2>
+          <div class="action-row">
+            <button id="copyBtn" type="button" class="btn-sm" data-text="copyBtn">コピー</button>
+            <button id="csvBtn" type="button" class="btn-sm" data-text="csvBtn">CSV出力</button>
+            <button id="shareBtn" type="button" class="btn-sm" data-text="shareBtn">共有</button>
+            <button id="printBtn" type="button" class="btn-sm" data-text="printBtn">A4印刷</button>
+          </div>
         </div>
-      </div>
 
-      <div class="svg-wrap">
-        <svg id="cliffSvg" viewBox="0 0 640 246" role="img" aria-label="Take-home income cliff chart"></svg>
-      </div>
+        <div id="statusBanner" class="status-banner" role="status" aria-live="polite"></div>
 
-      <div class="inspect-bar">
-        <label for="inspectGross" class="label" data-text="inspectLabel">Inspect annual gross</label>
-        <strong id="inspectVal" class="num" dir="ltr">130.0万</strong>
-      </div>
-      <input id="inspectGross" type="range" min="80" max="200" step="1" value="130">
+        <div class="kpi-grid">
+          <div class="kpi kpi-primary">
+            <span class="kpi-label" data-text="kpiNet">手取り目安（年額）</span>
+            <strong id="kpiNetVal" class="kpi-value">¥1,202,215</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiDeduction">税・社会保険 合計</span>
+            <strong id="kpiDeductionVal" class="kpi-value">¥297,785</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiSafeHours">目標までの安全残時間</span>
+            <strong id="kpiSafeHoursVal" class="kpi-value">233.3 h</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiHeadroom">目標の壁までの余裕額</span>
+            <strong id="kpiHeadroomVal" class="kpi-value">¥280,000</strong>
+          </div>
+        </div>
 
-      <div class="breakdown-grid">
-        <div class="bd-cell">
-          <span data-text="breakdownGross">Annual gross</span>
-          <strong id="bdGross" class="num" dir="ltr">¥0</strong>
+        <div class="breakdown-block">
+          <h3 data-text="breakdownHeading">5つの年収の壁ステータス＆税・社保明細</h3>
+          <dl class="kv-list">
+            <div><dt data-text="rowWall106">106万円の壁（51人以上・週20h社保）</dt><dd id="rowWall106Val">—</dd></div>
+            <div><dt data-text="rowWallRes">119万円の壁（住民税 非課税目安）</dt><dd id="rowWallResVal">—</dd></div>
+            <div><dt data-text="rowWall130">130万円の壁（第3号被保険者・扶養社保）</dt><dd id="rowWall130Val">—</dd></div>
+            <div><dt data-text="rowWallDep">136万円の壁（2026 税制上の扶養/配偶者上限）</dt><dd id="rowWallDepVal">—</dd></div>
+            <div><dt data-text="rowWallInc">178万円の壁（2026 所得税 非課税上限）</dt><dd id="rowWallIncVal">—</dd></div>
+            <div><dt data-text="rowEmpDed">給与所得控除（令和8年最低74万円）</dt><dd id="rowEmpDedVal">—</dd></div>
+            <div><dt data-text="rowSocIns">社会保険料 目安（年額）</dt><dd id="rowSocInsVal">—</dd></div>
+            <div><dt data-text="rowIncomeTax">所得税＋復興特別所得税（2.1%）</dt><dd id="rowIncomeTaxVal">—</dd></div>
+            <div><dt data-text="rowResTax">住民税 目安（均等割5,000円＋所得割10%）</dt><dd id="rowResTaxVal">—</dd></div>
+            <div><dt data-text="rowBurdenRate">実質負担率（税＋社保 ÷ 年収）</dt><dd id="rowBurdenRateVal">—</dd></div>
+            <div><dt data-text="rowSafeShifts">目標の壁までの安全残シフト数</dt><dd id="rowSafeShiftsVal">—</dd></div>
+          </dl>
         </div>
-        <div class="bd-cell">
-          <span data-text="breakdownNet">Est. take-home</span>
-          <strong id="bdNet" class="num accent-text" dir="ltr">¥0</strong>
-        </div>
-        <div class="bd-cell">
-          <span data-text="breakdownTaxIns">Tax + Ins.</span>
-          <strong id="bdTaxIns" class="num" dir="ltr">¥0</strong>
-        </div>
-        <div class="bd-cell">
-          <span data-text="breakdownRecovery">Cliff break-even</span>
-          <strong id="bdRecovery" class="num" dir="ltr">—</strong>
-        </div>
-      </div>
 
-      <div class="action-row">
-        <button id="copySummary" type="button" class="btn-secondary">
-          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-          <span data-text="copySummary">Copy summary</span>
-        </button>
-        <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
-      </div>
-      <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+        <p id="toastStatus" class="toast-status" role="status" aria-live="polite"></p>
+        <div id="manualCopyBox" class="manual-copy-box" hidden>
+          <div class="section-head">
+            <label for="manualCopyArea" data-text="manualCopyLabel">クリップボード制限中 — 下の枠から手動でコピーしてください：</label>
+            <button id="closeManualCopyBtn" type="button" class="btn-sm" data-text="close">閉じる</button>
+          </div>
+          <textarea id="manualCopyArea" readonly rows="4"></textarea>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel sources-panel" aria-labelledby="sourcesHeading">
+      <h2 id="sourcesHeading" data-text="sourcesHeading">法令根拠（2026 / 令和8年）と留意事項</h2>
+      <p class="caveat" data-text="caveatText"></p>
+      <ul class="source-list">
+        <li><a href="https://www.nta.go.jp/users/gensen/index.htm" target="_blank" rel="noopener noreferrer">国税庁（NTA）— 令和8年分（2026年）所得税の基礎控除・給与所得控除の見直し（178万円の壁・扶養136万円）</a></li>
+        <li><a href="https://www.mhlw.go.jp/stf/taiou_001_00002.html" target="_blank" rel="noopener noreferrer">厚生労働省（MHLW）— 年収の壁・支援強化パッケージ及び社会保険適用拡大（106万円・130万円の壁）</a></li>
+      </ul>
     </section>
   </main>
 
-  <dialog aria-labelledby="guide">
-    <form method="dialog">
-      <h2 id="guide" data-text="help">Help &amp; Rules</h2>
-      <button id="close" aria-label="Close">×</button>
-    </form>
-
-    <section class="help-section">
-      <h3 data-text="taxRuleHeading">Tax Calculation Basis</h3>
-      <div class="rule-list" role="group">
-        <button type="button" class="rule-btn" data-tax-rule="reform2025" data-text="taxRuleReform">FY2025–26 Reform</button>
-        <button type="button" class="rule-btn" data-tax-rule="classic" data-text="taxRuleClassic">Classic Baseline</button>
-      </div>
-      <p data-text="taxRuleNote"></p>
-    </section>
-
-    <section class="help-section">
-      <h3 data-text="regionHeading">Applicable Region &amp; Disclaimer</h3>
-      <p data-text="regionNotice"></p>
-    </section>
-
+  <dialog id="aboutDialog" aria-labelledby="aboutTitle">
+    <div class="dialog-head">
+      <h2 id="aboutTitle" data-text="about">このツールについて</h2>
+      <button id="closeAboutBtn" type="button" class="btn-sm" data-text="close">閉じる</button>
+    </div>
+    <p data-text="aboutBody"></p>
+    <p class="meta-line">Rule Set: <code>jp-reiwa8-walls-2026</code> · <span id="activeVersion">v003</span> · <a href="./LICENSE" dir="ltr">MIT License</a> · <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer">webApps</a></p>
     <!-- web:install -->
-    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
-    <p data-text="browserUpdates"></p>
-    <span id="updateStatus" role="status"></span>
-    <a id="offline" href="./offline.html" download="jp-income-wall.html">
-      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
-    </a>
-    <p data-text="downloadHelp"></p>
-    <details id="versions">
-      <summary data-text="pastTitle">Version history</summary>
-      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
-      <p data-text="pastHint"></p>
-      <p id="versionNotice" role="status" hidden></p>
-      <ul id="pastVersions"></ul>
-      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
-    </details>
-    <h3>iPhone / iPad</h3>
-    <p data-text="installApple"></p>
-    <h3>Android</h3>
-    <p data-text="installAndroid"></p>
+    <div class="update-row">
+      <span data-text="browserUpdates">オンライン自動更新</span>
+      <button id="update" type="button" class="btn-sm" hidden data-text="checkUpdate">更新を確認</button>
+      <span id="updateStatus" role="status" aria-live="polite"></span>
+    </div>
+    <div id="versions" hidden>
+      <p id="versionNotice"></p>
+      <div id="pastVersions"></div>
+      <button id="allVersions" type="button" class="btn-sm" hidden></button>
+    </div>
     <!-- /web:install -->
-
-    <footer>
-      <p data-text="author"></p>
-      <div class="footer-links">
-        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=jp-income-wall&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
-        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
-      </div>
-    </footer>
   </dialog>
-
-  <div id="toast" popover="manual" role="status" aria-live="polite">
-    <span id="toastText"></span>
-    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
-  </div>
 </body>
 </html>

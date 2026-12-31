@@ -1,0 +1,14 @@
+{
+  "shellVersion": "1.1.0-shell",
+  "slug": "jp-income-wall",
+  "defaultLang": "ja",
+  "accent": "#b91c1c",
+  "accentSoft": "#fef2f2",
+  "hashes": {
+    "calc-shell.js": "b0179bcbbbf1a5904df55312889423a5b1330aedc36fe9255d317654d29b877f",
+    "sw.js": "493ffa7060c056131f872d6ac57af50a019b796c60a3acc13816c0c5a19d6f48",
+    "site.js": "8915e08e53bd6d337155dc463efa009bde6ddcf5c3cbd4e46bfb8efe69275bf2",
+    "download.js": "67a618cc361e3edcf1700ab3da132f6c34a9f59d51d00fa3cc287fd449e4c0e2",
+    "style.css": "5a6c8a1730b69ee704306ce666df4b452930e2cb09b3f3e3f8326e9b115a6dbf"
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "slug": "jp-income-wall",
+  "region": "JP",
+  "modelFamily": "M01",
+  "defaultLang": "ja",
+  "themeColor": "#b91c1c",
+  "bgColor": "#f7f7f4",
+  "displayNameEn": "Japan Income Wall Calculator",
+  "displayNameZh": "日本年收之壁試算",
+  "shortName": "年収の壁 2026",
+  "descriptionEn": "Offline Japan 2026 (Reiwa 8) annual income wall & safe shift calculator: ¥1.78M income tax wall, ¥1.36M dependent ceiling, ¥1.19M resident tax wall, and ¥1.06M/¥1.30M social insurance cliffs.",
+  "langs": ["ja", "en", "zh-TW"],
+  "presets": {
+    "partTime150": {
+      "annualSalaryJpy": "1500000",
+      "works20hPlusAtLargeFirm": "false",
+      "targetWallJpy": "1780000",
+      "hourlyWageJpy": "1200",
+      "shiftHours": "6"
+    },
+    "largeFirm105": {
+      "annualSalaryJpy": "1050000",
+      "works20hPlusAtLargeFirm": "true",
+      "targetWallJpy": "1060000",
+      "hourlyWageJpy": "1250",
+      "shiftHours": "5"
+    },
+    "dependent136": {
+      "annualSalaryJpy": "1360000",
+      "works20hPlusAtLargeFirm": "false",
+      "targetWallJpy": "1360000",
+      "hourlyWageJpy": "1200",
+      "shiftHours": "6"
+    },
+    "taxWall178": {
+      "annualSalaryJpy": "1780000",
+      "works20hPlusAtLargeFirm": "false",
+      "targetWallJpy": "1780000",
+      "hourlyWageJpy": "1300",
+      "shiftHours": "8"
+    }
+  },
+  "directoryNames": {
+    "en": "Japan Income Wall Calculator",
+    "zh-TW": "日本年收之壁試算",
+    "zh-CN": "日本年收之壁试算",
+    "ja": "年収の壁・安全シフト計算",
+    "ko": "일본 연수입의 벽 계산기",
+    "es": "Calculadora de límite salarial (Japón)",
+    "pt": "Calculadora de teto salarial (Japão)",
+    "fr": "Calculateur de plafond salarial (Japon)",
+    "de": "Einkommensgrenzen-Rechner (Japan)",
+    "it": "Calcolatore soglia reddito (Giappone)",
+    "ru": "Калькулятор порога дохода (Япония)",
+    "tr": "Gelir sınırı hesaplayıcı (Japonya)",
+    "ar": "حاسبة حد الدخل (اليابان)",
+    "hi": "जापान आय सीमा कैलकुलेटर",
+    "bn": "জাপান আয় সীমা ক্যালকুলেটর",
+    "id": "Kalkulator Batas Penghasilan (Jepang)",
+    "vi": "Tính ngưỡng thu nhập (Nhật Bản)",
+    "th": "คำนวณเพดานรายได้ (ญี่ปุ่น)"
+  },
+  "lawScopeZh": "日本 2026（令和8年）所得稅 178 萬日圓之壁、扶養／配偶扣除 136 萬上限、住民稅 119 萬之壁與社會保險 106 萬／130 萬之壁之桌機雙欄、手機觸控與 A4 列印",
+  "taskSummaryZh": "日本 2026（令和8年）年收之壁（106/119/130/136/178萬）即時試算、手取額估算、剩餘安全排班時數、CSV 匯出與 A4 列印",
+  "phoneMinimumZh": "觸控目標 ≥ 44px，首屏即見 3 項核心 KPI 指標（預估手取額、跨越壁數、剩餘安全時數）與 5 道年收之壁狀態",
+  "phoneReasonZh": "行動裝置快速核對令和8年（2026）178 萬／136 萬／130 萬／106 萬年收之壁與剩餘安全排班",
+  "desktopReasonZh": "桌面瀏覽器核對日本令和8年（2026）國稅廳與厚勞省五道年收之壁、稅保明細與 A4 列印存檔"
+}

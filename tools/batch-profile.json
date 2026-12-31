@@ -1,0 +1,69 @@
+{
+  "version": "1.1.0",
+  "sourceVersion": "calculator-kit-1.1.0",
+  "shared": [
+    "calc-kit.js",
+    "tools/calculator-kit/calc-kit.css",
+    "tools/calculator-kit/runtime/json-schema-check.mjs",
+    "tools/calculator-kit/runtime/numeric.mjs",
+    "tools/calculator-kit/runtime/calendar.mjs",
+    "tools/calculator-kit/runtime/guardrails.mjs",
+    "tools/calculator-kit/runtime/primitives.mjs",
+    "tools/calculator-kit/runtime/validate.mjs",
+    "tools/calculator-kit/runtime/engine.mjs",
+    "tools/calculator-kit/runtime/runtime-ui.mjs"
+  ],
+  "artifacts": [
+    "calc-descriptor.js",
+    "tools/calculator-kit/descriptor.json",
+    "tools/calculator-kit/calculator-kit.lock.json",
+    "tools/oracles/index.json"
+  ],
+  "checks": {
+    "amountInput": {
+      "kind": "amount",
+      "basis": "JP-INCOME-WALL: Exact whole-JPY integer parser (0..20000000, ungrouped, unsigned, 0 decimal places)",
+      "regional": true
+    },
+    "annualSalaryField": {
+      "kind": "field",
+      "basis": "Annual gross salary in JPY (0..20000000, ungrouped whole yen)",
+      "regional": true
+    },
+    "largeFirmField": {
+      "kind": "field",
+      "basis": "Large firm >=51 employees & >=20h/wk boolean enum (false | true)",
+      "regional": true
+    },
+    "targetWallField": {
+      "kind": "field",
+      "basis": "Target 2026 statutory wall enum (1060000 | 1190000 | 1300000 | 1360000 | 1780000)",
+      "regional": true
+    },
+    "hourlyWageField": {
+      "kind": "field",
+      "basis": "Hourly wage in JPY (500..20000, ungrouped whole yen)",
+      "regional": true
+    },
+    "shiftHoursField": {
+      "kind": "field",
+      "basis": "Shift length enum (4 | 5 | 6 | 8 hours)",
+      "regional": true
+    },
+    "wall130SocialInsCliff": {
+      "kind": "boundary",
+      "basis": "130万円 social insurance cliff: >= 1,300,000 crosses Category 3 dependent wall",
+      "regional": true
+    },
+    "wall136DependentCeiling": {
+      "kind": "boundary",
+      "basis": "2026 Reiwa 8 tax dependent/spouse ceiling: <= 1,360,000 inside, > 1,360,000 crosses",
+      "regional": true
+    },
+    "wall178IncomeTax2026": {
+      "kind": "boundary",
+      "basis": "2026 Reiwa 8 178万円 income tax wall: <= 1,780,000 is ¥0 income tax, > 1,780,000 crosses",
+      "regional": true
+    }
+  }
+}
